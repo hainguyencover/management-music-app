@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Danh sách Nghệ sĩ</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4" style="animation: fadeIn 0.5s;">
+        <h1 class="text-primary" th:text="#{admin.artists.title}">Quản lý Nghệ sĩ</h1>
+        <a th:href="@{/admin/artists/add}" class="btn btn-primary" style="transition: transform 0.3s;"
+           onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'"
+           th:text="#{admin.artists.add}">
+            <i class="fas fa-plus"></i> Thêm mới Nghệ sĩ
+        </a>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <form th:action="@{/admin/artists}" method="get" class="mb-4 d-flex" style="animation: fadeIn 0.7s;">
+        <label>
+            <input type="text" name="q" th:value="${q}"
+                   class="form-control me-2" placeholder="Tìm theo tên nghệ sĩ..." style="width: 300px;">
+        </label>
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="fas fa-search"></i> Tìm kiếm
+        </button>
+    </form>
+
+    <div class="table-responsive" style="animation: slideInDown 0.8s;">
+        <table class="table table-hover table-bordered shadow-sm">
+            <thead class="table-primary text-white">
+            <tr>
+                <th>ID</th>
+                <th>Ảnh đại diện</th>
+                <th>
+                    <a th:href="@{/admin/artists(q=${q}, page=1, size=${artistPage.size}, sort='name', dir=${dir == 'asc' ? 'desc' : 'asc'})}"
+                       class="text-white text-decoration-none">
+                        Tên Nghệ sĩ <i
+                            th:classappend="${sort == 'name' ? (dir == 'asc' ? 'fa-sort-up' : 'fa-sort-down') : 'fa-sort'}"
+                            class="fas"></i>
+                    </a>
+                </th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="artist : ${artistPage.content}" class="table-row-hover">
+                <td th:text="${artist.id}">1</td>
+
+                <td>
+                    <img th:if="${artist.imageUrl != null}"
+                         th:src="@{${artist.imageUrl}}"
+                         alt="Ảnh nghệ sĩ"
+                         width="70"
+                         height="70"
+                         class="img-thumbnail shadow-sm artist-avatar"
+                         style="object-fit: cover; border-radius: 50%;"/>
+                    <i th:if="${artist.imageUrl == null}" class="fas fa-user-circle fa-3x text-secondary"></i>
+                </td>
+
+                <td th:text="${artist.name}">Tên nghệ sĩ</td>
+                <td>
+                    <a th:href="@{/admin/artists/edit/{id}(id=${artist.id})}"
+                       class="btn btn-sm btn-info text-white me-2 action-btn">
+                        <i class="fas fa-edit"></i> Sửa
+                    </a>
+                    <a th:href="@{/admin/artists/delete/{id}(id=${artist.id})}"
+                       onclick="return confirm('Bạn chắc chắn muốn xóa nghệ sĩ này?')"
+                       class="btn btn-sm btn-danger action-btn">
+                        <i class="fas fa-trash-alt"></i> Xóa
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-center" th:if="${artistPage.totalPages > 1}">
+        <nav>
+            <ul class="pagination shadow-sm">
+                <li class="page-item" th:classappend="${artistPage.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/artists(q=${q}, sort=${sort}, dir=${dir}, page=${artistPage.number}, size=${artistPage.size})}">Trước</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(1, artistPage.totalPages)}"
+                    th:classappend="${pageNum == artistPage.number + 1} ? 'active' : ''">
+                    <a class="page-link"
+                       th:href="@{/admin/artists(q=${q}, sort=${sort}, dir=${dir}, page=${pageNum}, size=${artistPage.size})}"
+                       th:text="${pageNum}"></a>
+                </li>
+                <li class="page-item"
+                    th:classappend="${artistPage.number + 1 == artistPage.totalPages ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/artists(q=${q}, sort=${sort}, dir=${dir}, page=${artistPage.number + 2}, size=${artistPage.size})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+<style>
+    /* CSS cho hiệu ứng List/Table (đã giữ nguyên) */
+    .table-hover tbody tr:hover {
+        background-color: #e9ecef !important;
+        transform: scale(1.005);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .artist-avatar {
+        transition: transform 0.3s;
+    }
+
+    .artist-avatar:hover {
+        transform: scale(1.1);
+    }
+</style>
+</body>
+</html>

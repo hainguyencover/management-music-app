@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Danh sách Bài hát</title>
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4" style="animation: fadeIn 0.5s;">
+        <h1>Quản lý Bài hát</h1>
+        <a th:href="@{/admin/songs/add}" class="btn btn-warning text-dark" style="transition: transform 0.3s;"
+           onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            <i class="fas fa-plus"></i> Thêm mới Bài hát
+        </a>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <form th:action="@{/admin/songs}" method="get" class="mb-4 d-flex" style="animation: fadeIn 0.7s;">
+        <label>
+            <input type="text" name="q" th:value="${q}"
+                   class="form-control me-2" placeholder="Tìm theo tên bài hát hoặc nghệ sĩ..." style="width: 300px;">
+        </label>
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="fas fa-search"></i> Tìm kiếm
+        </button>
+    </form>
+    <div class="table-responsive" style="animation: slideInDown 0.8s;">
+        <table class="table table-hover table-bordered shadow-sm">
+            <thead class="table-warning text-dark">
+            <tr>
+                <th>ID</th>
+                <th>Ảnh bìa</th>
+                <th>Tên Bài hát</th>
+                <th>Nghệ sĩ</th>
+                <th>Thời lượng</th>
+                <th>Thể loại</th>
+                <th>Audio</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="song : ${songPage.content}" class="table-row-hover">
+                <td th:text="${song.id}">1</td>
+                <td>
+                    <img th:if="${song.imageUrl != null}"
+                         th:src="@{${song.imageUrl}}"
+                         alt="Ảnh bìa"
+                         width="60"
+                         height="60"
+                         class="img-thumbnail"
+                         style="object-fit: cover; border-radius: 6px;"/>
+                    <span th:if="${song.imageUrl == null}" class="badge bg-secondary">Không có ảnh</span>
+                </td>
+                <td th:text="${song.title}">Tên bài hát</td>
+                <td th:text="${song.artist?.name}">Tên nghệ sĩ</td>
+
+                <td th:with="minutes=${song.duration / 60}, seconds=${song.duration % 60}">
+                    <span class="badge bg-secondary p-2"
+                          th:text="${#numbers.formatInteger(minutes, 0)} + ':' + ${#numbers.formatInteger(seconds, 2)}">0:00</span>
+                </td>
+
+                <td>
+                    <span th:each="genre : ${song.genres}" class="badge bg-info text-dark me-1 mb-1"
+                          th:text="${genre.name}">
+                        Thể loại
+                    </span>
+                    <span th:if="${#lists.isEmpty(song.genres)}" class="badge bg-secondary">Chưa gán</span>
+                </td>
+
+                <td>
+                    <audio th:if="${song.audioUrl != null}" controls
+                           th:src="@{${song.audioUrl}}"
+                           class="w-100"
+                           style="max-width: 200px; height: 30px;">
+                        Trình duyệt của bạn không hỗ trợ.
+                    </audio>
+                    <span th:if="${song.audioUrl == null}" class="badge bg-secondary">Không có file</span>
+                </td>
+
+                <td>
+                    <a th:href="@{/admin/songs/edit/{id}(id=${song.id})}"
+                       class="btn btn-sm btn-info text-white me-2 action-btn">
+                        <i class="fas fa-edit"></i> Sửa
+                    </a>
+                    <a th:href="@{/admin/songs/delete/{id}(id=${song.id})}"
+                       onclick="return confirm('Bạn chắc chắn muốn xóa?')" class="btn btn-sm btn-danger action-btn">
+                        <i class="fas fa-trash-alt"></i> Xóa
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-center" th:if="${songPage.totalPages > 1}">
+        <nav>
+            <ul class="pagination shadow-sm">
+                <li class="page-item" th:classappend="${songPage.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/songs(q=${q}, sort=${sort}, dir=${dir}, page=${songPage.number}, size=${songPage.size})}">Trước</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(1, songPage.totalPages)}"
+                    th:classappend="${pageNum == songPage.number + 1} ? 'active' : ''">
+                    <a class="page-link"
+                       th:href="@{/admin/songs(q=${q}, sort=${sort}, dir=${dir}, page=${pageNum}, size=${songPage.size})}"
+                       th:text="${pageNum}"></a>
+                </li>
+                <li class="page-item" th:classappend="${songPage.number + 1 == songPage.totalPages ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/songs(q=${q}, sort=${sort}, dir=${dir}, page=${songPage.number + 2}, size=${songPage.size})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+<style>
+    /* CSS cho hiệu ứng List/Table (đã giữ nguyên) */
+    .table-hover tbody tr:hover {
+        background-color: #e9ecef !important;
+        transform: scale(1.005);
+        box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        transition: all 0.2s ease-in-out;
+    }
+
+    .action-btn {
+        transition: transform 0.2s;
+    }
+
+    .action-btn:hover {
+        transform: scale(1.1);
+    }
+</style>
+</body>
+</html>

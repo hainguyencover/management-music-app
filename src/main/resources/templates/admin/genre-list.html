@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Danh sách Thể loại</title>
+    <style>
+        /* CSS cho hiệu ứng List/Table (đã giải thích ở câu trả lời trước) */
+        .table-hover tbody tr:hover {
+            background-color: #e9ecef !important;
+            transform: scale(1.005);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .action-btn {
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .pagination .page-item a.page-link {
+            transition: background-color 0.2s;
+        }
+    </style>
+
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4" style="animation: fadeIn 0.5s;">
+        <h1>Quản lý Thể loại</h1>
+        <a th:href="@{/admin/genres/add}" class="btn btn-success" style="transition: transform 0.3s;"
+           onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+            <i class="fas fa-plus"></i> Thêm mới Thể loại
+        </a>
+    </div>
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <form th:action="@{/admin/genres}" method="get" class="mb-4 d-flex" style="animation: fadeIn 0.7s;">
+        <label>
+            <input type="text" name="q" th:value="${q}"
+                   class="form-control me-2" placeholder="Tìm theo tên thể loại..." style="width: 300px;">
+        </label>
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="fas fa-search"></i> Tìm kiếm
+        </button>
+    </form>
+
+    <div class="table-responsive" style="animation: slideInDown 0.8s;">
+        <table class="table table-hover table-bordered shadow-sm">
+            <thead class="table-success text-white">
+            <tr>
+                <th>ID</th>
+                <th>Ảnh</th>
+                <th>
+                    <a th:href="@{/admin/genres(q=${q}, page=1, size=${genrePage.size}, sort='name', dir=${dir == 'asc' ? 'desc' : 'asc'})}"
+                       class="text-white text-decoration-none">Tên Thể loại</a>
+                </th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="genre : ${genrePage.content}" style="transition: background-color 0.2s;">
+                <td th:text="${genre.id}">1</td>
+                <td>
+                    <img th:if="${genre.imageUrl != null}"
+                         th:src="@{${genre.imageUrl}}"
+                         alt="Ảnh thể loại"
+                         width="60"
+                         height="60"
+                         class="img-thumbnail"
+                         style="object-fit: cover; border-radius: 6px;" />
+                    <span th:if="${genre.imageUrl == null}" class="badge bg-secondary">Không có ảnh</span>
+                </td>
+                <td th:text="${genre.name}">Tên thể loại</td>
+                <td>
+                    <a th:href="@{/admin/genres/edit/{id}(id=${genre.id})}"
+                       class="btn btn-sm btn-info text-white me-2 action-btn">
+                        Sửa
+                    </a>
+                    <a th:href="@{/admin/genres/delete/{id}(id=${genre.id})}"
+                       onclick="return confirm('Bạn chắc chắn muốn xóa?')" class="btn btn-sm btn-danger action-btn">
+                        Xóa
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-center" th:if="${genrePage.totalPages > 1}">
+        <nav>
+            <ul class="pagination shadow-sm">
+                <li class="page-item" th:classappend="${genrePage.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/genres(q=${q}, sort=${sort}, dir=${dir}, page=${genrePage.number}, size=${genrePage.size})}">Trước</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(1, genrePage.totalPages)}"
+                    th:classappend="${pageNum == genrePage.number + 1} ? 'active' : ''"
+                    style="transition: background-color 0.2s;">
+                    <a class="page-link"
+                       th:href="@{/admin/genres(q=${q}, sort=${sort}, dir=${dir}, page=${pageNum}, size=${genrePage.size})}"
+                       th:text="${pageNum}"></a>
+                </li>
+                <li class="page-item"
+                    th:classappend="${genrePage.number + 1 == genrePage.totalPages ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/genres(q=${q}, sort=${sort}, dir=${dir}, page=${genrePage.number + 2}, size=${genrePage.size})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}">
+<head>
+    <title>Quản lý Người dùng</title>
+    <style>
+        /* Keyframes cho hiệu ứng pulse (dùng cho trạng thái) */
+        @keyframes pulse {
+            0% {
+                opacity: 0.8;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+    </style>
+
+</head>
+<body>
+<main>
+    <div class="d-flex justify-content-between align-items-center mb-4" style="animation: fadeIn 0.5s;">
+        <h1>Quản lý Người dùng</h1>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-2"></i>
+        <span th:text="${successMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    <div th:if="${errorMessage}" class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-2"></i>
+        <span th:text="${errorMessage}"></span>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+
+    <form th:action="@{/admin/users}" method="get" class="mb-4 d-flex" style="animation: fadeIn 0.7s;">
+        <label>
+            <input type="text" name="q" th:value="${q}"
+                   class="form-control me-2" placeholder="Tìm theo username hoặc email..." style="width: 300px;">
+        </label>
+        <button type="submit" class="btn btn-outline-secondary">
+            <i class="fas fa-search"></i> Tìm kiếm
+        </button>
+    </form>
+
+    <div class="table-responsive" style="animation: slideInDown 0.8s;">
+        <table class="table table-hover table-bordered shadow-sm">
+            <thead class="table-dark">
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Vai trò</th>
+                <th>Trạng thái</th>
+                <th>Hành động</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="user : ${userPage.content}" style="transition: background-color 0.2s;">
+                <td th:text="${user.id}">1</td>
+                <td th:text="${user.username}">...</td>
+                <td th:text="${user.email}">...</td>
+                <td>
+                    <span th:each="role : ${user.roles}" th:text="${role.name}"
+                          class="badge bg-secondary me-1"
+                          style="transition: transform 0.2s;"
+                          onmouseover="this.style.transform='scale(1.1)'"
+                          onmouseout="this.style.transform='scale(1)'">
+                    </span>
+                </td>
+                <td>
+                    <span th:text="${user.enabled ? 'Hoạt động' : 'Bị khóa'}"
+                          class="badge"
+                          th:classappend="${user.enabled ? 'bg-success' : 'bg-danger'}"
+                          style="animation: pulse 1s infinite alternate;">
+                    </span>
+                </td>
+                <td>
+                    <a th:href="@{/admin/users/toggle/{id}(id=${user.id})}"
+                       class="btn btn-sm"
+                       th:classappend="${user.enabled ? 'btn-warning' : 'btn-success'}"
+                       th:text="${user.enabled ? 'Khóa' : 'Mở khóa'}">
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="d-flex justify-content-center" th:if="${userPage.totalPages > 1}">
+        <nav>
+            <ul class="pagination shadow-sm">
+                <li class="page-item" th:classappend="${userPage.number == 0 ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/users(q=${q}, sort=${sort}, dir=${dir}, page=${userPage.number}, size=${userPage.size})}">Trước</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(1, userPage.totalPages)}"
+                    th:classappend="${pageNum == userPage.number + 1} ? 'active' : ''"
+                    style="transition: background-color 0.2s;">
+                    <a class="page-link"
+                       th:href="@{/admin/users(q=${q}, sort=${sort}, dir=${dir}, page=${pageNum}, size=${userPage.size})}"
+                       th:text="${pageNum}"></a>
+                </li>
+                <li class="page-item" th:classappend="${userPage.number + 1 == userPage.totalPages ? 'disabled' : ''}">
+                    <a class="page-link"
+                       th:href="@{/admin/users(q=${q}, sort=${sort}, dir=${dir}, page=${userPage.number + 2}, size=${userPage.size})}">Sau</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+</main>
+</body>
+</html>

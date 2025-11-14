@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}">
+
+<head>
+    <title>Dashboard</title>
+</head>
+<body>
+<main>
+    <h1 class="mb-4 text-primary" style="animation: fadeInDown 0.5s;">Chào mừng đến với Trang Quản trị!</h1>
+
+    <div class="row g-4">
+        <div class="col-md-6 col-lg-3" style="animation: slideInLeft 0.5s;">
+            <div class="card text-white bg-primary shadow-lg dashboard-card" onclick="location.href='@{/admin/artists}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Quản lý Nghệ sĩ</h5>
+                            <p class="card-text h3" th:text="${totalArtists}">0</p> </div>
+                        <i class="fas fa-microphone fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3" style="animation: slideInLeft 0.7s;">
+            <div class="card text-white bg-success shadow-lg dashboard-card" onclick="location.href='@{/admin/genres}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Quản lý Thể loại</h5>
+                            <p class="card-text h3" th:text="${totalGenres}">0</p>
+                        </div>
+                        <i class="fas fa-list-alt fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3" style="animation: slideInRight 0.9s;">
+            <div class="card text-white bg-warning shadow-lg dashboard-card" onclick="location.href='@{/admin/songs}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Quản lý Bài hát</h5>
+                            <p class="card-text h3" th:text="${totalSongs}">0</p>
+                        </div>
+                        <i class="fas fa-music fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3" style="animation: slideInRight 1.1s;">
+            <div class="card text-white bg-danger shadow-lg dashboard-card" onclick="location.href='@{/admin/users}'">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h5 class="card-title">Quản lý Người dùng</h5>
+                            <p class="card-text h3" th:text="${totalUsers}">0</p>
+                        </div>
+                        <i class="fas fa-users fa-3x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="alert alert-info mt-5 p-4 shadow-sm" style="animation: fadeIn 1.5s;">
+        <p class="mb-0">Đây là trang Dashboard. Vui lòng sử dụng menu bên trái để bắt đầu quản lý dữ liệu.</p>
+    </div>
+
+</main>
+<style>
+    .dashboard-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border-radius: 12px;
+    }
+    .dashboard-card:hover {
+        transform: translateY(-5px) scale(1.02);
+        box-shadow: 0 10px 20px rgba(0,0,0,0.2) !important;
+    }
+    @keyframes fadeInDown {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInLeft {
+        from { opacity: 0; transform: translateX(-50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes slideInRight {
+        from { opacity: 0; transform: translateX(50px); }
+        to { opacity: 1; transform: translateX(0); }
+    }
+</style>
+</body>
+</html>

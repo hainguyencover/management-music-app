@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{admin/layout :: layout(~{::title}, ~{::main})}" xmlns:type="http://www.w3.org/1999/xhtml">
+<head>
+    <title th:text="${pageTitle}"></title>
+</head>
+<body>
+<main>
+    <div class="card shadow-sm" style="animation: slideInUp 0.5s;">
+        <div class="card-header bg-warning text-dark">
+            <h1 class="h3 mb-0" th:text="${pageTitle}">Thêm/Sửa Bài hát</h1>
+        </div>
+        <div class="card-body">
+            <form th:action="@{/admin/songs/save}" th:object="${song}"
+                  method="post" enctype="multipart/form-data">
+
+                <input type="hidden" th:field="*{id}"/>
+
+                <div class="mb-3">
+                    <label for="title" class="form-label">Tên Bài hát:</label>
+                    <input type="text" id="title" th:field="*{title}" class="form-control" required/>
+                </div>
+
+                <div class="mb-3">
+                    <label for="duration" class="form-label">Thời lượng (giây):</label>
+                    <input type="number" id="duration" th:field="*{duration}" class="form-control" required/>
+                </div>
+
+                <div class="mb-3">
+                    <label for="artist" class="form-label">Nghệ sĩ:</label>
+                    <select id="artist" th:field="*{artist}" class="form-select" required>
+                        <option value="">-- Chọn nghệ sĩ --</option>
+                        <option th:each="artist : ${allArtists}"
+                                th:value="${artist.id}"
+                                th:text="${artist.name}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="mb-3 border p-3 rounded" style="background-color: #f7f7f7;">
+                    <label class="form-label d-block mb-2">Thể loại:</label>
+                    <div class="form-check form-check-inline" th:each="genre : ${allGenres}">
+                        <input type="checkbox" th:field="*{genres}"
+                               th:value="${genre.id}" class="form-check-input" th:id="|genre_${genre.id}|"/>
+                        <label class="form-check-label" th:text="${genre.name}" th:for="|genre_${genre.id}|"></label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="audioFile" class="form-label">File MP3:</label>
+                    <input type="file" id="audioFile" name="audioFile" class="form-control"
+                           accept="audio/mpeg, audio/mp3"/>
+                </div>
+
+                <div th:if="${song.id != null AND song.audioUrl != null}" class="mb-3 p-3 border rounded bg-light">
+                    <p class="mb-2">Audio hiện tại:</p>
+                    <audio controls th:src="@{${song.audioUrl}}" class="w-100"></audio>
+                </div>
+
+                <div class="mb-3">
+                    <label for="imageFile" class="form-label">Ảnh Bìa (Album Art):</label>
+                    <input type="file" id="imageFile" name="imageFile" class="form-control" accept="image/*" />
+                </div>
+
+                <div th:if="${song.id != null AND song.imageUrl != null}" class="mb-3 p-3 border rounded bg-light">
+                    <p class="mb-2">Ảnh Bìa hiện tại:</p>
+                    <img th:src="@{${song.imageUrl}}" alt="Ảnh bìa"
+                         width="150" class="img-thumbnail shadow-sm" style="border-radius: 8px;" />
+                </div>
+
+                <div class="mt-4">
+                    <button type="submit" class="btn btn-warning text-dark me-2" style="transition: transform 0.3s;"
+                            onmouseover="this.style.transform='translateY(-2px)'"
+                            onmouseout="this.style.transform='translateY(0)'">
+                        <i class="fas fa-save"></i> Lưu
+                    </button>
+                    <a th:href="@{/admin/songs}" class="btn btn-secondary" style="transition: transform 0.3s;"
+                       onmouseover="this.style.transform='translateY(-2px)'"
+                       onmouseout="this.style.transform='translateY(0)'">
+                        Hủy
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>
